@@ -1,0 +1,5 @@
+{{define "runactions"}}{{if eq .Run.status "done"}}<form method="post" action="/app/runs/{{.Run.id}}/learn"><button class="btn">Save as skill</button></form>{{end}}{{end}}
+{{define "extradocs"}}<h2>Start a run</h2><pre>curl -X POST {{.Base}}/api/v1/runs \
+  -H "Authorization: Bearer $API_KEY" \
+  -d '{"goal": "Write a brief on tidal power", "ref_id": 1}'</pre><p><code>ref_id</code> is the agent id. Without it, the first agent does the work. Read <code>GET /api/v1/runs/{id}</code> for the steps, answer and files.</p><h2>Webhook channel</h2><pre>curl -X POST {{.Base}}/webhooks/in/$CHANNEL_TOKEN \
+  -d '{"text": "What is tidal power?", "from": "customer-42"}'</pre><p>Messages with the same <code>from</code> share one conversation. Answers are posted to the channel's delivery address with an <code>X-Signature</code> header: the HMAC-SHA256 of the body, keyed with the channel token.</p>{{end}}

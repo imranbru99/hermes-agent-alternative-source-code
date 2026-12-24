@@ -1,0 +1,10 @@
+{{define "page"}}{{template "pubtop" .}}<section class="hero"><div class="wrap"><h1>Work that gets easier every time it is done</h1><p>Talaria runs AI agents that keep what they learn. Good runs become skills, facts become memory, and repeat jobs run on schedule.</p><p class="row"><a class="btn" href="/register">Create a workspace</a><a class="btn ghost" href="{{.Brand.Repo}}">Read the source</a></p></div><div class="wrap"><img class="shot" src="/static/shot.jpg" alt="A finished run in Talaria with its plan, tool calls and saved report" width="1400" height="875"></div></section>
+<section class="wrap loop"><h2>One request, four lasting results</h2><div class="track"><div><h3>The answer</h3><p>Steps appear as they happen, with the input and output of every tool.</p></div><div><h3>A file</h3><p>Reports are saved with the run, ready to download or share by link.</p></div><div><h3>A skill</h3><p>One button turns the steps into a procedure for the next similar request.</p></div><div><h3>A memory</h3><p>Facts you confirm stay searchable, and you can edit or delete each one.</p></div></div></section>
+<section class="wrap split"><div><h2>Reach it from where you already work</h2><p>Post to a webhook from a form or a script. Connect a Telegram bot. Or call the REST API with a scoped key. Each sender keeps a separate conversation.</p><p><a href="/docs">API documentation</a></p></div><pre>POST /webhooks/in/&lt;token&gt;
+{"text": "What is tidal power?",
+ "from": "customer-42"}
+
+202 Accepted
+{"run_id": 18, "status": "queued"}</pre></section>
+<section class="wrap"><h2>Everything included</h2><div class="feats">{{range .Brand.Features}}<section><span class="fi">{{icon .Icon}}</span><h3>{{.Title}}</h3><p>{{.Text}}</p></section>{{end}}</div></section>
+<section class="wrap"><h2>Plans</h2>{{template "plans" .}}</section>{{template "pubend" .}}{{end}}
