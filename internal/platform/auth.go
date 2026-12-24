@@ -69,7 +69,10 @@ func (a *App) CreateWorkspace(name string, owner int64) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return id, a.AddMember(id, owner, "owner")
+	if err := a.AddMember(id, owner, "owner"); err != nil || a.Starter == nil {
+		return id, err
+	}
+	return id, a.Starter(id, owner)
 }
 
 // AddMember puts a user in a workspace.

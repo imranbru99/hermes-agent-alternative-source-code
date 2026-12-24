@@ -61,6 +61,10 @@ func Setup(bg context.Context, a *platform.App) error {
 	}
 	s.routes()
 	a.Dashboard = s.dashboard
+	a.Starter = func(ws, owner int64) error {
+		_, err := a.DB.Insert("agents", Row{"workspace_id": ws, "created_by": owner, "created_at": platform.Now(), "name": "General agent", "role": "Everyday research and sums", "instructions": "Answer with short findings and name the source of each one.", "use_web": 1, "use_lookup": 1, "use_memory": 1, "use_skills": 1, "max_steps": 8})
+		return err
+	}
 	a.Every(bg, 15*time.Second, func(context.Context) { s.tick(time.Now()) })
 	r.Start(bg, 3)
 	return nil

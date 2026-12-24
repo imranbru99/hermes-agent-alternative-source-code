@@ -104,12 +104,14 @@ type App struct {
 	Mux       *http.ServeMux
 	Hub       *Hub
 	Resources []*Resource
-	// DeleteHooks run when a workspace is removed.
+	// Dashboard renders the first page of the panel.
 	Dashboard func(*Ctx) (string, Row, error)
-	tmpl      map[string]*template.Template
-	web       fs.FS
-	limit     *limiter
-	started   time.Time
+	// Starter adds the first records to a new workspace.
+	Starter func(ws, owner int64) error
+	tmpl    map[string]*template.Template
+	web     fs.FS
+	limit   *limiter
+	started time.Time
 }
 
 // New builds the server and its shared routes.

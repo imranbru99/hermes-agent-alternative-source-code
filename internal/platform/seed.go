@@ -1,6 +1,9 @@
 package platform
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // SeedDemo fills an empty database with demo accounts and sample records.
 func (a *App) SeedDemo(domain func(a *App, ws, owner int64) error) error {
@@ -16,17 +19,15 @@ func (a *App) SeedDemo(domain func(a *App, ws, owner int64) error) error {
 		}
 		ids[u[1]] = id
 	}
+	starter := a.Starter
+	a.Starter = nil // the demo workspace brings its own records
 	ws, err := a.CreateWorkspace("Demo workspace", ids["owner"])
+	a.Starter = starter
 	if err != nil {
 		return err
 	}
 	for _, r := range Roles[:3] {
 		if err := a.AddMember(ws, ids[r], r); err != nil {
-			return err
-		}
-	}
-	for _, r := range []string{"admin", "support"} {
-		if _, err := a.CreateWorkspace(r+" workspace", ids[r]); err != nil {
 			return err
 		}
 	}
@@ -41,5 +42,13 @@ func (a *App) SeedDemo(domain func(a *App, ws, owner int64) error) error {
 	_, _ = a.DB.Insert("ticket_messages", Row{"ticket_id": t, "user_id": ids["support"], "staff": 1, "body": "The owner can move to a larger plan under Billing. Seats become available as soon as the payment is confirmed.", "created_at": Now() - 4000})
 	_, _ = a.DB.Insert("contacts", Row{"name": "Sample Visitor", "email": "visitor@demo.test", "subject": "Self-hosting question", "body": "Does the server need an external database?", "created_at": Now() - 7200})
 	_, _ = a.DB.Insert("audit", Row{"workspace_id": ws, "user_id": ids["owner"], "action": "demo.seed", "detail": "Sample data loaded", "created_at": time.Now().Unix()})
-	return domain(a, ws, ids["owner"])
+	if err := domain(a, ws, ids["owner"]); err != nil {
+		return err
+	}
+	for _, r := range []string{"admin", "support"} {
+		if _, err := a.CreateWorkspace(strings.ToUpper(r[:1])+r[1:]+" workspace", ids[r]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
