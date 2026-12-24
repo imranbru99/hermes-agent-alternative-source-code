@@ -130,7 +130,7 @@ func (s *service) modules() []*platform.Resource {
 			{Name: "deliver_url", Label: "Send answers to", Type: "url", Help: "Webhook only. Each answer is posted here as JSON with an X-Signature header (HMAC-SHA256 of the body, keyed with the address token)."},
 			{Name: "bot_token", Label: "Telegram bot token", Type: "secret", Help: "Telegram only. Create a bot with BotFather, save, then press Connect Telegram."},
 			{Name: "status", Label: "Status", Type: "select", Options: []string{"active", "paused"}, Default: "active", List: true},
-			{Name: "token", Label: "Address token", Type: "text", Internal: true},
+			{Name: "token", Label: "Address token", Type: "text", Internal: true, Min: "manager"},
 			{Name: "last_result", Label: "Last delivery", Type: "text", Internal: true, List: true},
 		}, Saved: func(c *ctx, id int64, isNew bool) {
 			if isNew {

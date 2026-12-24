@@ -19,6 +19,7 @@ type Field struct {
 	Help, Default     string
 	Ref               string // resource key for Type "ref"
 	Internal          bool   // written by the system, never by a form
+	Min               string // lowest role that sees the value; empty means everyone
 }
 
 // Action is a button on a record.
@@ -37,6 +38,17 @@ type Resource struct {
 	Saved                                   func(*Ctx, int64, bool)
 	NoCreate                                bool
 	Order                                   string
+}
+
+// hide removes values that the current role may not see.
+func (rs *Resource) hide(c *Ctx, rows ...Row) {
+	for _, f := range rs.Fields {
+		if f.Min != "" && !c.Can(f.Min) {
+			for _, r := range rows {
+				r[f.Name] = ""
+			}
+		}
+	}
 }
 
 // NameField is the column used as the record title.
@@ -128,6 +140,7 @@ func (a *App) AddResource(rs *Resource) error {
 		if err != nil {
 			return err
 		}
+		rs.hide(c, rows...)
 		a.resolveRefs(rs, c.WSID(), rows)
 		var filter *Field
 		for i, f := range rs.Fields {
@@ -143,6 +156,7 @@ func (a *App) AddResource(rs *Resource) error {
 		if err != nil {
 			return err
 		}
+		rs.hide(c, rows...)
 		c.W.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		c.W.Header().Set("Content-Disposition", `attachment; filename="`+rs.Key+`.csv"`)
 		w := csv.NewWriter(c.W)
@@ -187,6 +201,7 @@ func (a *App) AddResource(rs *Resource) error {
 			return err
 		}
 		rs.Mask(r)
+		rs.hide(c, r)
 		a.resolveRefs(rs, c.WSID(), []Row{r})
 		return c.Render("res_show", Row{"Title": r.S(rs.NameField()), "Res": rs, "Rec": r, "Write": c.Can(rs.Write)})
 	})
@@ -196,6 +211,7 @@ func (a *App) AddResource(rs *Resource) error {
 			return err
 		}
 		rs.Mask(r)
+		rs.hide(c, r)
 		return c.Render("res_form", Row{"Title": "Edit " + rs.Singular, "Res": rs, "Rec": r, "Refs": a.refOptions(rs, c.WSID())})
 	})
 	a.Member("POST "+base+"/{id}", rs.Write, func(c *Ctx) error {
@@ -235,6 +251,7 @@ func (a *App) AddResource(rs *Resource) error {
 		if err != nil {
 			return err
 		}
+		rs.hide(c, rows...)
 		return c.JSON(200, Row{"data": rows, "total": total, "page": pg})
 	})
 	a.API("GET /api/v1/"+rs.Key+"/{id}", "viewer", func(c *Ctx) error {
@@ -243,6 +260,7 @@ func (a *App) AddResource(rs *Resource) error {
 			return err
 		}
 		rs.Mask(r)
+		rs.hide(c, r)
 		return c.JSON(200, r)
 	})
 	write := func(id func(*Ctx) int64, code int) Handler {
@@ -284,6 +302,7 @@ func (a *App) AddResource(rs *Resource) error {
 				return err
 			}
 			rs.Mask(r)
+			rs.hide(c, r)
 			return c.JSON(code, r)
 		}
 	}
