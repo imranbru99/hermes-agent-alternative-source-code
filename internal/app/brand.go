@@ -34,7 +34,9 @@ var Brand = platform.Brand{
 		{Href: "/app/skills", Label: "Skills", Icon: "book", Min: "viewer"}, {Href: "/app/schedules", Label: "Schedules", Icon: "clock", Min: "viewer"},
 		{Href: "/app/channels", Label: "Channels", Icon: "plug", Min: "manager"},
 	},
-	Metrics:   map[string]string{"runs": "runs"},
+	Metrics: map[string]string{"runs": "runs"},
+	Post: platform.Post{Title: "What an assistant should remember", Summary: "A short memory that is right beats a long one that is vague.",
+		Body: "It is tempting to let an assistant remember everything. After a month it knows three addresses for the same customer and trusts all of them.\n\nKeep facts that stay true for a while and that you would tell a new colleague on the first day: who approves invoices, which report goes out on Friday, what the customer never wants to hear. Leave out moods, guesses and anything with a date that has passed.\n\nRead the list once a month and delete without mercy. In Talaria you can see every fact, correct it or remove it."},
 	About:     []string{"Most assistants forget the conversation as soon as it ends. Talaria keeps what matters: the facts you confirm, the steps that worked and the jobs that repeat.", "It is one Go binary with an embedded database, so a small server is enough to run it for a whole team."},
 	DocsIntro: "Use the REST API to manage agents, memory, skills and schedules, and to start runs from your own software.",
 }
